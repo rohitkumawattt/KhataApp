@@ -12,6 +12,7 @@ import {
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { Back, Eye, EyeCrossed, Lock, Mail } from '../assets';
+import { showErrorToast, showSuccessToast, showInfoToast } from "../utils/toast.js"
 
 const ForgotPassword = ({ navigation }) => {
   const { theme } = useTheme();
@@ -78,11 +79,12 @@ const ForgotPassword = ({ navigation }) => {
     setLoading(false);
 
     if (result.success) {
+      showSuccessToast("success!", result.message);
       setTimer(30);
       setCanResend(false);
       setCurrentStep(2);
     } else {
-      Alert.alert('Error', result.message || 'Failed to send OTP code');
+      showErrorToast("Error", result.message);
     }
   };
 
@@ -114,8 +116,9 @@ const ForgotPassword = ({ navigation }) => {
 
     const result = await forgotPassword(email.trim());
     if (result.success) {
-      Alert.alert('Code Resent', `A new OTP has been sent to ${email}`);
+      showSuccessToast("Code Resent", `A new OTP has been sent to ${email}`)
     } else {
+      showErrorToast("Error", result.message || 'Failed to resend OTP')
       Alert.alert('Error', result.message || 'Failed to resend OTP');
     }
   };

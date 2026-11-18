@@ -8,6 +8,7 @@ import { LogBox, StatusBar } from 'react-native';
 import { PaperProvider } from 'react-native-paper';
 import { AuthProvider } from './src/context/AuthContext';
 import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import Toast from 'react-native-toast-message';
 
 LogBox.ignoreLogs(['ImageBackground is deprecated']);
 
@@ -39,6 +40,7 @@ function App() {
           </AuthProvider>
         </ThemeProvider>
       </SafeAreaProvider>
+      <Toast />
     </PaperProvider>
   );
 }

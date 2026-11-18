@@ -7,13 +7,13 @@ import {
   Image,
   TextInput,
   ScrollView,
-  Alert,
   ActivityIndicator,
   KeyboardAvoidingView,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { Back, Mail, Lock, Eye, EyeCrossed, IMAGES } from '../assets';
+import { showErrorToast, showSuccessToast, showInfoToast } from "../utils/toast.js"
 
 const Login = ({ navigation }) => {
   const { theme } = useTheme();
@@ -69,11 +69,13 @@ const Login = ({ navigation }) => {
 
     setLoading(true);
     const result = await login(formData.email.trim(), formData.password);
-    // console.log("LOGIN RESULT : ", result);
+    console.log("LOGIN RESULT : ", result);
     setLoading(false);
-
-    if (!result.success) {
-      Alert.alert('Login Failed', result.message || 'Invalid email or password');
+    if (result.success) {
+      showSuccessToast("Success", result.message)
+    }
+    else if (!result.success) {
+      showErrorToast("Login Failed", result.message);
     }
   };
 
@@ -233,7 +235,7 @@ const Login = ({ navigation }) => {
           ]}
           activeOpacity={0.85}
           onPress={() => {
-            Alert.alert('Comming Soon!', 'We are working on it... you will get this soon. For now you can create account with your valid email.');
+            showInfoToast("Comming Soon!", "We are working on it... you will get this soon.");
           }}
         >
           <Image source={IMAGES.Google} style={styles.googleIcon} />
