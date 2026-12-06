@@ -3,14 +3,12 @@ import User from "../models/user.model.js";
 
 const protect = async (req, res, next) => {
     try {
-        const authHeader = req.headers.authorization;
-        if (!authHeader) {
-            return res.status(401).json({
-                success: false,
-                message: "Authorization token is required",
-            });
+        let accessToken = req.cookies?.accessToken;
+
+        if (!accessToken && req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+            accessToken = req.headers.authorization.split(" ")[1];
         }
-        const accessToken = authHeader.split(" ")[1];
+
         if (!accessToken) {
             return res.status(401).json({
                 success: false,

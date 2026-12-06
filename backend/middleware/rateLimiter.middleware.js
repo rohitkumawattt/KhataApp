@@ -1,9 +1,9 @@
 import rateLimit from 'express-rate-limit';
 
-// 1. Strict Limiter for Sensitive Routes (Login & OTP)
+// 1. Limiter for Sensitive Routes (Login & OTP)
 export const authRateLimiter = rateLimit({
     windowMs: 15 * 60 * 1000, // 15 Minutes window
-    max: 5, // Per IP max 5 requests allowed per windowMs
+    max: 20, // Per IP max 20 requests allowed per windowMs (optimized for auth flows)
     message: {
         success: false,
         message: 'Too many requests from this IP, please try again after 15 minutes.',

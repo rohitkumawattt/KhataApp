@@ -188,8 +188,19 @@ const Login = ({ navigation }) => {
             </Text>
           ) : null}
 
-          {/* Forgot Password Link */}
-          <View style={styles.forgotPasswordContainer}>
+          {/* Action Links: Verify Email OTP & Forgot Password */}
+          <View style={styles.actionLinksContainer}>
+            <TouchableOpacity
+              onPress={() => {
+                navigation.navigate('verifyEmail', { email: formData.email.trim() });
+              }}
+              activeOpacity={0.7}
+            >
+              <Text style={[styles.verifyEmailText, { color: theme.textSecondary }]}>
+                Verify Email OTP
+              </Text>
+            </TouchableOpacity>
+
             <TouchableOpacity
               onPress={() => navigation.navigate('forgotPassword')}
               activeOpacity={0.7}
@@ -335,9 +346,15 @@ const getStyles = (theme) => StyleSheet.create({
     padding: 8,
     marginRight: -4,
   },
-  forgotPasswordContainer: {
-    alignItems: 'flex-end',
+  actionLinksContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
     marginBottom: 16,
+  },
+  verifyEmailText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
   forgotPasswordText: {
     fontSize: 13,

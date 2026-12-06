@@ -10,6 +10,10 @@ import ContactUs from "../screens/ContactUs"
 import Settings from "../screens/Settings"
 import AllAmount from '../screens/AllAmount';
 import ContactHistory from "../screens/ContactHistory"
+import SettledEntries from '../screens/SettledEntries';
+import AddPassword from "../screens/AddPassword"
+import PasswordScreen from "../screens/PasswordScreen"
+import PasswordLockScreen from "../screens/PasswordLockScreen"
 
 const Stack = createNativeStackNavigator();
 
@@ -27,8 +31,12 @@ const MainNavigation = () => {
       <Stack.Screen name='PersonDetails' component={PersonDetails} />
       <Stack.Screen name='EditProfile' component={EditProfile} />
       <Stack.Screen name='ContactUs' component={ContactUs} />
+      <Stack.Screen name='Settled' component={SettledEntries} />
       <Stack.Screen name='ContactHistory' component={ContactHistory} />
       <Stack.Screen name='Settings' component={Settings} />
+      <Stack.Screen name='AddPassword' component={AddPassword} />
+      <Stack.Screen name='PasswordScreen' component={PasswordScreen} />
+      <Stack.Screen name='PasswordLock' component={PasswordLockScreen} />
     </Stack.Navigator>
   );
 };

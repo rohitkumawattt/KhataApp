@@ -4,12 +4,12 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import LinearGradient from 'react-native-linear-gradient';
 import Home from '../screens/Home';
 import Person from '../screens/Persons';
-
-import SettledEntries from "../screens/SettledEntries"
+import PasswordScreen from '../screens/PasswordScreen';
 import Profile from '../screens/Profile';
 import AddEntry from '../screens/AddEntry';
 import { useTheme } from '../context/ThemeContext';
-import { HomeIcon, Group, User, Rupee, PlusBtn } from '../assets/index';
+import { useVault } from '../context/VaultContext';
+import { HomeIcon, Group, User, PlusBtn, PasswordScreenBtn } from '../assets/index';
 
 const Tab = createBottomTabNavigator();
 
@@ -128,7 +128,7 @@ const TabBarIcon = ({ route, focused, color, theme, styles }) => {
 
     if (route.name === 'Home') IconComponent = HomeIcon;
     else if (route.name === 'Person') IconComponent = Group;
-    else if (route.name === 'Settled') IconComponent = Rupee;
+    else if (route.name === 'Password') IconComponent = PasswordScreenBtn;
     else if (route.name === 'Profile') IconComponent = User;
 
     if (!IconComponent) return null;
@@ -146,11 +146,22 @@ const TabBarIcon = ({ route, focused, color, theme, styles }) => {
 
 const TabNavigation = () => {
     const { theme } = useTheme();
+    const { isVaultUnlocked, lockVault } = useVault();
     const styles = getStyles(theme);
 
     return (
         <Tab.Navigator
             sceneContainerStyle={{ backgroundColor: theme.background }}
+            screenListeners={{
+                state: (e) => {
+                    const tabState = e.data?.state;
+                    if (!tabState) return;
+                    const currentRoute = tabState.routes[tabState.index]?.name;
+                    if (currentRoute && currentRoute !== 'Password' && isVaultUnlocked) {
+                        lockVault();
+                    }
+                },
+            }}
             screenOptions={({ route }) => ({
                 headerShown: false,
                 tabBarHideOnKeyboard: true,
@@ -195,9 +206,20 @@ const TabNavigation = () => {
                 }}
             />
             <Tab.Screen
-                name="Settled"
-                component={SettledEntries}
-                options={{ tabBarLabel: 'Settled' }}
+                name="Password"
+                component={PasswordScreen}
+                options={{ tabBarLabel: 'Passwords' }}
+                listeners={({ navigation }) => ({
+                    tabPress: (e) => {
+                        if (!isVaultUnlocked) {
+                            e.preventDefault();
+                            navigation.navigate('PasswordLock', {
+                                targetRoute: 'MainTabs',
+                                targetParams: { screen: 'Password' },
+                            });
+                        }
+                    },
+                })}
             />
             <Tab.Screen
                 name="Profile"

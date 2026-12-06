@@ -128,6 +128,7 @@ const AddEntry = ({ navigation, route }) => {
                 response = await axios.put(`${BASE_URL}/transaction/update/${transactionId}`, payload, {
                     headers: { Authorization: `Bearer ${accessToken}` },
                 });
+
             } else {
                 const personId = selectedPerson._id;
                 const payload = {
@@ -150,6 +151,9 @@ const AddEntry = ({ navigation, route }) => {
                     navigation.navigate('MainTabs');
                 }
             }
+            setPersonName("");
+            setAmount(0);
+            setNote("");
         } catch (error) {
             console.error('Save Entry Error:', error.response?.data || error.message);
         } finally {
@@ -205,7 +209,7 @@ const AddEntry = ({ navigation, route }) => {
                 </TouchableOpacity>
 
                 <Text className="flex-1 text-center text-lg font-bold" style={{ color: theme.textPrimary }}>
-                    {isEditMode ? 'Update Entry' : 'Add Khata'}
+                    {isEditMode ? 'Update Entry' : 'Add Khata Entry'}
                 </Text>
 
                 {/* Right Header Area: Delete Button in Edit Mode */}

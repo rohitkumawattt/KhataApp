@@ -5,12 +5,12 @@ import axios from 'axios';
 
 const AuthContext = createContext(null);
 
-// const BASE_URL =
-//   Platform.OS === 'android'
-//     ? 'http://localhost:3000/api' // PC Wi-Fi IPv4 Address
-//     : 'http://localhost:3000/api';
+const BASE_URL =
+  Platform.OS === 'android'
+    ? 'http://localhost:3000/api' // PC Wi-Fi IPv4 Address
+    : 'http://localhost:3000/api';
 
-const BASE_URL = "https://khataapp-backend-0uuc.onrender.com/api"
+// const BASE_URL = "https://khataapp-backend-0uuc.onrender.com/api"
 
 const STORAGE_KEYS = {
   accessToken: '@khata_access_token',
@@ -114,10 +114,27 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const sendVerificationOtp = async (email) => {
+    try {
+      const response = await axios.post(`${BASE_URL}/auth/send-verification-otp`, {
+        email: email?.trim().toLowerCase(),
+      });
+
+      return {
+        success: true,
+        message: response.data?.message || 'Verification OTP sent to your email',
+      };
+    } catch (error) {
+      const errorMessage =
+        error.response?.data?.message || error.message || 'Failed to send verification OTP';
+      return { success: false, message: errorMessage };
+    }
+  };
+
   const resendVerificationOtp = async (email) => {
     try {
       const response = await axios.post(`${BASE_URL}/auth/resend-verification-otp`, {
-        email,
+        email: email?.trim().toLowerCase(),
       });
 
       return {
@@ -135,8 +152,8 @@ export const AuthProvider = ({ children }) => {
   const verifyEmailOtp = async (email, otp) => {
     try {
       const response = await axios.post(`${BASE_URL}/auth/verify-email`, {
-        email,
-        otp,
+        email: email?.trim().toLowerCase(),
+        otp: otp?.toString().trim(),
       });
 
       const data = response.data;
@@ -397,6 +414,7 @@ export const AuthProvider = ({ children }) => {
         login,
         logout,
         verifyEmailOtp,
+        sendVerificationOtp,
         resendVerificationOtp,
         forgotPassword,
         verifyResetOtp,

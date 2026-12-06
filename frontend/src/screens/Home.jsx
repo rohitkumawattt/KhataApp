@@ -19,41 +19,44 @@ import {
     Backup,
     Bell,
     Back,
+    AddPasswordBtn
 } from '../assets/index.js';
 
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
+import { useVault } from '../context/VaultContext';
 
 const quickActions = [
     {
         id: 1,
-        name: 'Add Entry',
+        name: 'Add khata Entry',
         icon: PlusBtn,
         screen: 'AddEntry',
     },
     {
         id: 2,
+        name: 'Add Password',
+        icon: AddPasswordBtn,
+        screen: 'AddPassword',
+    },
+    {
+        id: 3,
         name: 'Add Person',
         icon: AddUser,
         screen: 'AddPerson',
     },
     {
-        id: 3,
+        id: 4,
         name: 'Entries',
         icon: History,
         screen: 'Entries',
-    },
-    {
-        id: 4,
-        name: 'Backup',
-        icon: Backup,
-        screen: '',
     },
 ];
 
 const Home = ({ navigation }) => {
     const { theme } = useTheme();
     const { user, BASE_URL, accessToken } = useAuth();
+    const { isVaultUnlocked, lockVault } = useVault();
 
     // States
     const [transactions, setTransactions] = useState([]);
@@ -67,7 +70,7 @@ const Home = ({ navigation }) => {
     const [refreshing, setRefreshing] = useState(false);
 
     // 1. Fetch Summary Data from Backend API (/transaction/summery)
-    const fetchDashboardSummary = async () => {
+    const fetchDashboardSummary = useCallback(async () => {
         try {
             const response = await axios.get(`${BASE_URL}/transaction/summery`, {
                 headers: { Authorization: `Bearer ${accessToken}` },
@@ -79,10 +82,10 @@ const Home = ({ navigation }) => {
         } catch (error) {
             console.log('GET SUMMARY ERROR:', error?.response?.data || error.message);
         }
-    };
+    }, [BASE_URL, accessToken]);
 
     // 2. Fetch Recent Transactions
-    const fetchRecentTransactions = async () => {
+    const fetchRecentTransactions = useCallback(async () => {
         try {
             const response = await axios.get(`${BASE_URL}/transaction/top`, {
                 headers: { Authorization: `Bearer ${accessToken}` },
@@ -95,20 +98,21 @@ const Home = ({ navigation }) => {
         } catch (error) {
             setTransactions([]);
         }
-    };
+    }, [BASE_URL, accessToken]);
 
     // Consolidated Load Function
-    const loadHomeData = async () => {
+    const loadHomeData = useCallback(async () => {
         await Promise.all([fetchDashboardSummary(), fetchRecentTransactions()]);
         setLoading(false);
         setRefreshing(false);
-    };
+    }, [fetchDashboardSummary, fetchRecentTransactions]);
 
     // Auto Refresh when Screen Comes into Focus
     useFocusEffect(
         useCallback(() => {
+            lockVault();
             loadHomeData();
-        }, [BASE_URL, accessToken])
+        }, [lockVault, loadHomeData])
     );
 
     const handleRefresh = () => {
@@ -182,7 +186,7 @@ const Home = ({ navigation }) => {
                             borderWidth: 1,
                             borderColor: theme.border,
                         }}
-                        onPress={() => navigation.navigate('Notifications')}
+                    // onPress={() => navigation.navigate('Notifications')}
                     >
                         <Bell width={22} height={22} fill={theme.textPrimary} />
                     </TouchableOpacity>
@@ -278,7 +282,15 @@ const Home = ({ navigation }) => {
                                             borderColor: theme.border,
                                         }}
                                         onPress={() => {
-                                            if (item.screen) {
+                                            if (item.screen === 'AddPassword') {
+                                                if (isVaultUnlocked) {
+                                                    navigation.navigate('AddPassword');
+                                                } else {
+                                                    navigation.navigate('PasswordLock', {
+                                                        targetRoute: 'AddPassword',
+                                                    });
+                                                }
+                                            } else if (item.screen) {
                                                 navigation.navigate(item.screen);
                                             } else {
                                                 Alert.alert(
@@ -290,7 +302,7 @@ const Home = ({ navigation }) => {
                                         <Icon width={22} height={22} fill={theme.primary} />
                                     </TouchableOpacity>
                                     <Text
-                                        className="text-xs font-medium mt-2"
+                                        className="w-20 text-xs text-center font-medium mt-2"
                                         style={{ color: theme.textSecondary }}
                                     >
                                         {item.name}

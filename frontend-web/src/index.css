@@ -1,0 +1,113 @@
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&display=swap');
+@import "tailwindcss";
+
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-hover: var(--brand-primary-hover);
+  --color-brand-light: var(--brand-primary-light);
+
+  --color-surface-card: var(--card-surface);
+  --color-surface-muted: var(--card-surface-subtle);
+  --color-background-app: var(--bg-main);
+
+  --color-text-main: var(--text-primary);
+  --color-text-sub: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  --color-credit: var(--amount-get);
+  --color-credit-bg: var(--amount-get-bg);
+  --color-debit: var(--amount-give);
+  --color-debit-bg: var(--amount-give-bg);
+
+  --color-divider: var(--border-main);
+}
+
+@layer base {
+  :root {
+    --bg-main: #F8FAFC;
+    --card-surface: #FFFFFF;
+    --card-surface-subtle: #F1F5F9;
+    --border-main: #E2E8F0;
+    --text-primary: #0F172A;
+    --text-secondary: #475569;
+    --text-muted: #94A3B8;
+
+    --brand-primary: #0EA5E9;
+    --brand-primary-hover: #0284C7;
+    --brand-primary-light: #E0F2FE;
+
+    --amount-get: #059669;
+    --amount-get-bg: #D1FAE5;
+    --amount-give: #E11D48;
+    --amount-give-bg: #FFE4E6;
+
+    --icon-default: #808080;
+    --icon-active: #0EA5E9;
+    --danger: #bb2124;
+    --disable: #D6D6D6;
+
+    color-scheme: light;
+  }
+
+  .dark {
+    --bg-main: #0F172A;
+    --card-surface: #1E293B;
+    --card-surface-subtle: #334155;
+    --border-main: #334155;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --text-muted: #64748B;
+
+    --brand-primary: #38BDF8;
+    --brand-primary-hover: #0EA5E9;
+    --brand-primary-light: #075985;
+
+    --amount-get: #34D399;
+    --amount-get-bg: #064E3B;
+    --amount-give: #FB7185;
+    --amount-give-bg: #881337;
+
+    --icon-default: #94A3B8;
+    --icon-active: #38BDF8;
+    --danger: #bb2124;
+    --disable: #475569;
+
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Clean Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 4px;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+}
+
+.orbitron-regular {
+  font-family: "Orbitron", sans-serif;
+  font-weight: 400;
+  font-style: normal;
+}

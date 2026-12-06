@@ -125,7 +125,7 @@ const AllAmount = ({ navigation }) => {
                     <Back width={16} height={16} />
                 </TouchableOpacity>
                 <Text className="flex-1 text-center text-lg font-bold" style={{ color: theme.textPrimary }}>
-                    Entries
+                    All Entries
                 </Text>
                 <View className="w-10 h-10" />
             </View>

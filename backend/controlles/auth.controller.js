@@ -29,7 +29,7 @@ export const sendEmailVerificationOtp = async (req, res) => {
         if (user.isEmailVerified) {
             return res.status(400).json({
                 success: false,
-                message: "Email is already verified",
+                message: "Email is already verified. Please sign in with your password.",
             });
         }
 
@@ -86,17 +86,9 @@ export const verifyEmailOtp = async (req, res) => {
         }
 
         if (user.isEmailVerified) {
-            return res.status(200).json({
-                success: true,
-                message: "Email is already verified",
-                user: {
-                    id: user._id,
-                    name: user.name,
-                    email: user.email,
-                    phone: user.phone,
-                    profileImage: user.profileImage,
-                    isEmailVerified: true,
-                },
+            return res.status(400).json({
+                success: false,
+                message: "Email is already verified. Please sign in with your password.",
             });
         }
 
@@ -130,6 +122,22 @@ export const verifyEmailOtp = async (req, res) => {
         const refreshToken = generateRefreshToken(user._id);
         user.refreshToken = await bcrypt.hash(refreshToken, 10);
         await user.save();
+
+        const cookieOptions = {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        };
+
+        res.cookie("accessToken", accessToken, {
+            ...cookieOptions,
+            maxAge: 15 * 60 * 1000, // 15 mins
+        });
+
+        res.cookie("refreshToken", refreshToken, {
+            ...cookieOptions,
+            maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+        });
 
         return res.status(200).json({
             success: true,
@@ -288,6 +296,22 @@ export const loginUser = async (req, res) => {
         const refreshToken = generateRefreshToken(user._id);
         user.refreshToken = await bcrypt.hash(refreshToken, 10);
         await user.save();
+
+        const cookieOptions = {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        };
+
+        res.cookie("accessToken", accessToken, {
+            ...cookieOptions,
+            maxAge: 15 * 60 * 1000, // 15 mins
+        });
+
+        res.cookie("refreshToken", refreshToken, {
+            ...cookieOptions,
+            maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
+        });
 
         return res.status(200).json({
             success: true,
@@ -489,7 +513,7 @@ export const resetPassword = async (req, res) => {
 
 export const refreshAccessToken = async (req, res) => {
     try {
-        const { refreshToken } = req.body;
+        const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
 
         if (!refreshToken) {
             return res.status(401).json({
@@ -525,6 +549,14 @@ export const refreshAccessToken = async (req, res) => {
         }
 
         const newAccessToken = generateAccessToken(user._id);
+
+        res.cookie("accessToken", newAccessToken, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            maxAge: 15 * 60 * 1000,
+        });
+
         return res.status(200).json({
             success: true,
             message: "Access token refreshed successfully",
@@ -541,11 +573,22 @@ export const refreshAccessToken = async (req, res) => {
 export const logoutUser = async (req, res) => {
     try {
         const userId = req.user ? req.user._id : req.userId;
-        const user = await User.findById(userId);
-        if (user) {
-            user.refreshToken = null;
-            await user.save();
+        if (userId) {
+            const user = await User.findById(userId);
+            if (user) {
+                user.refreshToken = null;
+                await user.save();
+            }
         }
+
+        const cookieOptions = {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+        };
+
+        res.clearCookie("accessToken", cookieOptions);
+        res.clearCookie("refreshToken", cookieOptions);
 
         return res.status(200).json({
             success: true,

@@ -1,6 +1,6 @@
 import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View, Alert } from 'react-native';
 import React, { useState } from 'react';
-import { Back, Phone, Settings, ThreeDots, Update, UserLogout } from '../assets';
+import { Back, Phone, Settings, ThreeDots, Update, UserLogout, Rupee } from '../assets';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { Menu, Divider } from 'react-native-paper';
@@ -37,18 +37,24 @@ const Profile = ({ navigation }) => {
     const profileOptions = [
         {
             id: 1,
+            title: 'Setteld Entries',
+            icon: <Rupee width={20} height={20} fill={theme.primary} />,
+            navigateLink: 'Settled',
+        },
+        {
+            id: 2,
             title: 'Contact Us',
             icon: <Phone width={20} height={20} fill={theme.primary} />,
             navigateLink: 'ContactUs',
         },
         {
-            id: 2,
+            id: 3,
             title: 'Settings',
             icon: <Settings width={20} height={20} fill={theme.primary} />,
             navigateLink: 'Settings',
         },
         {
-            id: 3,
+            id: 4,
             title: 'Logout',
             icon: <UserLogout width={20} height={20} fill={theme.amountGive} />,
             color: theme.amountGiveBg,

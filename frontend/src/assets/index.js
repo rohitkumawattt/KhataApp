@@ -2,13 +2,17 @@ export { default as Back } from "./images/back.svg"
 export { default as Forward } from "./images/forward.svg"
 export { default as Right } from "./images/right.svg"
 export { default as Left } from "./images/left.svg"
+
 export { default as Eye } from "./images/eye.svg"
 export { default as EyeCrossed } from "./images/eye-crossed.svg"
+
 export { default as Lock } from "./images/lock.svg"
 export { default as Mail } from "./images/envelope.svg"
 
 export { default as Bell } from "./images/bell.svg"
 export { default as PlusBtn } from "./images/plus.svg"
+export { default as AddPasswordBtn } from "./images/addPassword.svg"
+export { default as PasswordScreenBtn } from "./images/passwordScreen.svg"
 export { default as AddUser } from "./images/user-add.svg"
 export { default as History } from "./images/time-past.svg"
 export { default as Backup } from "./images/cloud-backup.svg"
@@ -26,6 +30,7 @@ export { default as Help } from "./images/help.svg"
 export { default as Info } from "./images/info.svg"
 export { default as Phone } from "./images/phone-flip.svg"
 export { default as Settings } from "./images/settings.svg"
+export { default as Copy } from "./images/copy.svg"
 
 
 
