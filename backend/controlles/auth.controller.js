@@ -42,7 +42,7 @@ export const sendEmailVerificationOtp = async (req, res) => {
 
         await sendOtpEmail({
             email: user.email,
-            name: user.name || "User",
+            name: user.name,
             otp,
             purpose: "email-verification",
         });
@@ -52,6 +52,7 @@ export const sendEmailVerificationOtp = async (req, res) => {
             message: "Verification OTP sent to your email",
         });
     } catch (error) {
+        console.log("send email verification otp error : ", error)
         return res.status(500).json({
             success: false,
             message: error.message || "Failed to send verification OTP",
@@ -239,6 +240,19 @@ export const registerUser = async (req, res) => {
             });
         } catch (mailError) {
             console.error("Error sending verification email:", mailError);
+            return res.status(201).json({
+                success: true,
+                emailSent: false,
+                message: "Account created, but failed to send OTP email. Please click Resend OTP.",
+                user: {
+                    id: user._id,
+                    name: user.name,
+                    email: user.email,
+                    phone: user.phone,
+                    profileImage: user.profileImage,
+                    isEmailVerified: false,
+                },
+            });
         }
 
         return res.status(201).json({

@@ -169,7 +169,10 @@ const Register = ({ navigation }) => {
     setLoading(false);
 
     if (result.success) {
-      navigation.navigate('verifyEmail', { email: formData.email.trim() });
+      navigation.navigate('verifyEmail', {
+        email: formData.email.trim().toLowerCase(),
+        otpAlreadySent: true,
+      });
     } else {
       Alert.alert('Registration Error', result.message || 'Failed to register account');
     }

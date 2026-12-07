@@ -9,6 +9,7 @@ import {
   ScrollView,
   ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
@@ -17,7 +18,7 @@ import { showErrorToast, showSuccessToast, showInfoToast } from "../utils/toast.
 
 const Login = ({ navigation }) => {
   const { theme } = useTheme();
-  const { login } = useAuth();
+  const { login, sendVerificationOtp } = useAuth();
   const styles = getStyles(theme);
 
   const [formData, setFormData] = useState({
@@ -31,6 +32,7 @@ const Login = ({ navigation }) => {
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [sendingOtp, setSendingOtp] = useState(false);
 
   const handleEmailChange = (text) => {
     setFormData((prev) => ({ ...prev, email: text }));
@@ -77,6 +79,54 @@ const Login = ({ navigation }) => {
     else if (!result.success) {
       showErrorToast("Login Failed", result.message);
     }
+  };
+
+  const handleVerifyEmailOtpClick = async () => {
+    try {
+      const trimmedEmail = formData.email.trim().toLowerCase();
+
+      if (!trimmedEmail) {
+        setErrors((prev) => ({
+          ...prev,
+          email: 'Email Address is required.',
+        }));
+        showErrorToast('Email Required', 'Please enter your email address first.');
+        return;
+      }
+
+      const emailRegex = /\S+@\S+\.\S+/;
+      if (!emailRegex.test(trimmedEmail)) {
+        setErrors((prev) => ({
+          ...prev,
+          email: 'Please enter a valid email address.',
+        }));
+        showErrorToast('Invalid Email', 'Please enter a valid email address.');
+        return;
+      }
+
+      if (sendingOtp || loading) return;
+
+      setSendingOtp(true);
+      const result = await sendVerificationOtp(trimmedEmail);
+      setSendingOtp(false);
+
+      if (result.success) {
+        showSuccessToast(
+          'OTP Sent',
+          result.message || `Verification OTP sent to ${trimmedEmail}`
+        );
+        navigation.navigate('verifyEmail', {
+          email: trimmedEmail,
+          otpAlreadySent: true,
+        });
+      }
+      else {
+        showErrorToast("Error", result.message);
+      }
+    } catch (error) {
+      showErrorToast("Something went wrong", error.message);
+    }
+
   };
 
   return (
@@ -191,14 +241,22 @@ const Login = ({ navigation }) => {
           {/* Action Links: Verify Email OTP & Forgot Password */}
           <View style={styles.actionLinksContainer}>
             <TouchableOpacity
-              onPress={() => {
-                navigation.navigate('verifyEmail', { email: formData.email.trim() });
-              }}
+              onPress={handleVerifyEmailOtpClick}
+              disabled={sendingOtp || loading}
               activeOpacity={0.7}
             >
-              <Text style={[styles.verifyEmailText, { color: theme.textSecondary }]}>
-                Verify Email OTP
-              </Text>
+              {sendingOtp ? (
+                <View style={styles.otpSendingRow}>
+                  <ActivityIndicator size="small" color={theme.primary} />
+                  <Text style={[styles.verifyEmailText, { color: theme.primary }]}>
+                    Sending OTP...
+                  </Text>
+                </View>
+              ) : (
+                <Text style={[styles.verifyEmailText, { color: theme.textSecondary }]}>
+                  Verify Email OTP
+                </Text>
+              )}
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -355,6 +413,11 @@ const getStyles = (theme) => StyleSheet.create({
   verifyEmailText: {
     fontSize: 13,
     fontWeight: '600',
+  },
+  otpSendingRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
   },
   forgotPasswordText: {
     fontSize: 13,

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import {
   StyleSheet,
   Text,
@@ -6,48 +6,93 @@ import {
   TouchableOpacity,
   TextInput,
   ScrollView,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { Back, Mail } from '../assets';
+import { showErrorToast, showSuccessToast } from '../utils/toast';
 
 const VerifyEmail = ({ navigation, route }) => {
   const { theme } = useTheme();
   const styles = getStyles(theme);
-  const { verifyEmailOtp, resendVerificationOtp } = useAuth();
+  const { verifyEmailOtp, sendVerificationOtp, resendVerificationOtp } = useAuth();
 
-  const email = route.params?.email || 'user@example.com';
+  const initialEmail = route.params?.email?.trim().toLowerCase() || '';
+  const otpAlreadySent = Boolean(route.params?.otpAlreadySent);
+
+  const [emailInput, setEmailInput] = useState(initialEmail);
   const [otp, setOtp] = useState(['', '', '', '']);
-  const [timer, setTimer] = useState(30);
-  const [canResend, setCanResend] = useState(false);
+  const [timer, setTimer] = useState(otpAlreadySent ? 30 : 0);
   const [loading, setLoading] = useState(false);
+  const [resending, setResending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
 
   const inputRefs = [useRef(null), useRef(null), useRef(null), useRef(null)];
+  const autoSentRef = useRef(false);
 
+  const activeEmail = (initialEmail || emailInput).trim().toLowerCase();
+  const canResend = timer <= 0 && !resending;
+
+  // Countdown timer
   useEffect(() => {
-    let interval = null;
-    if (timer > 0) {
-      interval = setInterval(() => {
-        setTimer((prev) => prev - 1);
-      }, 1000);
-    } else {
-      setCanResend(true);
-      if (interval) clearInterval(interval);
-    }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
+    if (timer <= 0) return;
+
+    const timeout = setTimeout(() => {
+      setTimer((prev) => prev - 1);
+    }, 1000);
+
+    return () => clearTimeout(timeout);
   }, [timer]);
 
+  // If navigated with an email and OTP wasn't sent yet, automatically trigger sendVerificationOtp
+  const sendInitialOtpIfNeeded = useCallback(async () => {
+    if (autoSentRef.current || otpAlreadySent || !initialEmail) return;
+    autoSentRef.current = true;
+
+    setResending(true);
+    setErrorMsg('');
+    const result = await sendVerificationOtp(initialEmail);
+    setResending(false);
+
+    if (result.success) {
+      setTimer(30);
+      showSuccessToast(
+        'OTP Sent',
+        result.message || `A 4-digit verification code has been sent to ${initialEmail}`
+      );
+    } else {
+      setErrorMsg(result.message || 'Failed to send verification OTP.');
+      showErrorToast('Send Failed', result.message || 'Failed to send verification OTP.');
+    }
+  }, [initialEmail, otpAlreadySent, sendVerificationOtp]);
+
+  useEffect(() => {
+    sendInitialOtpIfNeeded();
+  }, [sendInitialOtpIfNeeded]);
+
   const handleOtpChange = (text, index) => {
+    const clean = text.replace(/[^0-9]/g, '');
+    setErrorMsg('');
+
+    // Handle pasted 4-digit code
+    if (clean.length > 1) {
+      const digits = clean.slice(0, 4).split('');
+      const nextOtp = ['', '', '', ''];
+      digits.forEach((d, idx) => {
+        nextOtp[idx] = d;
+      });
+      setOtp(nextOtp);
+      const focusIdx = Math.min(digits.length - 1, 3);
+      inputRefs[focusIdx].current?.focus();
+      return;
+    }
+
     const newOtp = [...otp];
-    newOtp[index] = text;
+    newOtp[index] = clean;
     setOtp(newOtp);
 
-    // Auto-focus next input
-    if (text.length > 0 && index < 3) {
+    if (clean.length > 0 && index < 3) {
       inputRefs[index + 1].current?.focus();
     }
   };
@@ -60,33 +105,59 @@ const VerifyEmail = ({ navigation, route }) => {
 
   const handleResendCode = async () => {
     if (!canResend) return;
-    setTimer(30);
-    setCanResend(false);
 
-    const result = await resendVerificationOtp(email);
+    if (!activeEmail || !/\S+@\S+\.\S+/.test(activeEmail)) {
+      const msg = 'Please enter a valid email address first.';
+      setErrorMsg(msg);
+      showErrorToast('Invalid Email', msg);
+      return;
+    }
+
+    setResending(true);
+    setErrorMsg('');
+
+    const result = await resendVerificationOtp(activeEmail);
+    setResending(false);
+
     if (result.success) {
-      Alert.alert('Verification Code Sent', `A new 4-digit code has been sent to ${email}`);
+      setTimer(30);
+      showSuccessToast(
+        'Verification Code Sent',
+        result.message || `A 4-digit code has been sent to ${activeEmail}`
+      );
     } else {
-      Alert.alert('Error', result.message || 'Failed to resend code');
+      setErrorMsg(result.message || 'Failed to send verification code.');
+      showErrorToast('Error', result.message || 'Failed to send verification code.');
     }
   };
 
   const handleVerify = async () => {
-    const code = otp.join('');
-    if (code.length < 4) {
-      Alert.alert('Incomplete Code', 'Please enter the full 4-digit verification code.');
+    if (!activeEmail || !/\S+@\S+\.\S+/.test(activeEmail)) {
+      const msg = 'Please enter a valid email address.';
+      setErrorMsg(msg);
+      showErrorToast('Invalid Email', msg);
       return;
     }
 
+    const code = otp.join('');
+    if (code.length < 4) {
+      const msg = 'Please enter the full 4-digit verification code.';
+      setErrorMsg(msg);
+      showErrorToast('Incomplete Code', msg);
+      return;
+    }
+
+    setErrorMsg('');
     setLoading(true);
-    const result = await verifyEmailOtp(email, code);
+    const result = await verifyEmailOtp(activeEmail, code);
     setLoading(false);
 
     if (result.success) {
-      // RootNavigation will automatically route to MainNavigation because user & tokens are set in AuthContext
-      Alert.alert('Success 🎉', 'Your email has been verified successfully!');
+      showSuccessToast('Email Verified', 'Your email has been verified successfully!');
     } else {
-      Alert.alert('Verification Failed', result.message || 'Invalid or expired OTP');
+      const msg = result.message || 'Invalid or expired OTP';
+      setErrorMsg(msg);
+      showErrorToast('Verification Failed', msg);
     }
   };
 
@@ -107,7 +178,7 @@ const VerifyEmail = ({ navigation, route }) => {
           if (navigation.canGoBack()) {
             navigation.goBack();
           } else {
-            navigation.navigate('register');
+            navigation.navigate('login');
           }
         }}
       >
@@ -126,10 +197,46 @@ const VerifyEmail = ({ navigation, route }) => {
         </View>
         <Text style={[styles.title, { color: theme.textPrimary }]}>Verify Your Email</Text>
         <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-          We've sent a 4-digit verification code to
+          {initialEmail
+            ? "We've sent a 4-digit verification code to"
+            : 'Enter your registered email and 4-digit OTP'}
         </Text>
-        <Text style={[styles.emailBadge, { color: theme.primary }]}>{email}</Text>
+        {initialEmail ? (
+          <Text style={[styles.emailBadge, { color: theme.primary }]}>{initialEmail}</Text>
+        ) : (
+          <View
+            style={[
+              styles.emailInputWrapper,
+              { backgroundColor: theme.surfaceSubtle, borderColor: theme.border },
+            ]}
+          >
+            <TextInput
+              style={[styles.emailInput, { color: theme.textPrimary }]}
+              placeholder="Enter your email address"
+              placeholderTextColor={theme.textMuted}
+              value={emailInput}
+              onChangeText={(text) => {
+                setEmailInput(text);
+                if (errorMsg) setErrorMsg('');
+              }}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+          </View>
+        )}
       </View>
+
+      {/* Inline Error Banner */}
+      {errorMsg ? (
+        <View
+          style={[
+            styles.errorBanner,
+            { backgroundColor: theme.amountGiveBg, borderColor: theme.amountGive },
+          ]}
+        >
+          <Text style={[styles.errorBannerText, { color: theme.amountGive }]}>{errorMsg}</Text>
+        </View>
+      ) : null}
 
       {/* OTP Input Fields */}
       <View style={styles.otpContainer}>
@@ -149,7 +256,7 @@ const VerifyEmail = ({ navigation, route }) => {
             onChangeText={(text) => handleOtpChange(text, index)}
             onKeyPress={(e) => handleKeyPress(e, index)}
             keyboardType="number-pad"
-            maxLength={1}
+            maxLength={4}
             selectTextOnFocus
           />
         ))}
@@ -158,11 +265,13 @@ const VerifyEmail = ({ navigation, route }) => {
       {/* Resend Code Timer */}
       <View style={styles.resendSection}>
         <Text style={[styles.resendText, { color: theme.textSecondary }]}>
-          Didn't receive the code?{' '}
+          Didn&apos;t receive the code?{' '}
         </Text>
-        {canResend ? (
+        {resending ? (
+          <ActivityIndicator size="small" color={theme.primary} />
+        ) : canResend ? (
           <TouchableOpacity onPress={handleResendCode} activeOpacity={0.7}>
-            <Text style={[styles.resendLink, { color: theme.primary }]}>Resend Code</Text>
+            <Text style={[styles.resendLink, { color: theme.primary }]}>Send / Resend Code</Text>
           </TouchableOpacity>
         ) : (
           <Text style={[styles.timerText, { color: theme.textSecondary }]}>
@@ -177,6 +286,7 @@ const VerifyEmail = ({ navigation, route }) => {
         style={[
           styles.verifyBtn,
           { backgroundColor: theme.primary, shadowColor: theme.primary },
+          (loading || resending) && styles.disabledBtn,
         ]}
         activeOpacity={0.85}
         onPress={handleVerify}
@@ -214,7 +324,7 @@ const getStyles = (theme) => StyleSheet.create({
   },
   heroSection: {
     alignItems: 'center',
-    marginBottom: 32,
+    marginBottom: 24,
   },
   iconBadge: {
     width: 80,
@@ -239,6 +349,31 @@ const getStyles = (theme) => StyleSheet.create({
   emailBadge: {
     fontSize: 14,
     fontWeight: '700',
+    textAlign: 'center',
+  },
+  emailInputWrapper: {
+    width: '100%',
+    height: 48,
+    borderRadius: 12,
+    borderWidth: 1,
+    paddingHorizontal: 14,
+    marginTop: 10,
+    justifyContent: 'center',
+  },
+  emailInput: {
+    fontSize: 14,
+    paddingVertical: 0,
+  },
+  errorBanner: {
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 20,
+  },
+  errorBannerText: {
+    fontSize: 12.5,
+    fontWeight: '600',
     textAlign: 'center',
   },
   otpContainer: {
@@ -283,6 +418,9 @@ const getStyles = (theme) => StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     elevation: 3,
+  },
+  disabledBtn: {
+    opacity: 0.75,
   },
   verifyBtnText: {
     color: '#FFFFFF',

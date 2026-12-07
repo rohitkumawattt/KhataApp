@@ -1,178 +1,94 @@
-import transporter from "../config/mail.js";
+// utils/sendMail.js
+const buildOtpEmailContent = ({ name, otp, purpose }) => {
+    const isReset = purpose === "password-reset";
 
-export const sendOtpEmail = async ({
-    email,
-    name,
-    otp,
-    purpose,
-}) => {
+    const subject = isReset
+        ? "Reset your Khata password"
+        : "Verify your Khata account";
 
-    let subject = "";
-    let heading = "";
-    let description = "";
+    const heading = isReset
+        ? "Reset your password"
+        : "Verify your email";
 
+    const description = isReset
+        ? "Use the OTP below to verify your request and reset your Khata account password."
+        : "Use the OTP below to verify your email address and activate your Khata account.";
 
-    if (purpose === "email-verification") {
-
-        subject =
-            "Verify your Khata account";
-
-        heading =
-            "Verify your email";
-
-        description =
-            "Use the OTP below to verify your email address and activate your Khata account.";
-
-    }
-
-
-    if (purpose === "password-reset") {
-
-        subject =
-            "Reset your Khata password";
-
-        heading =
-            "Reset your password";
-
-        description =
-            "Use the OTP below to verify your request and reset your Khata account password.";
-
-    }
-
-
-    await transporter.sendMail({
-
-        from:
-            `"Khata App" <${process.env.EMAIL_USER}>`,
-
-        to: email,
-
-        subject,
-
-        html: `
-
+    const html = `
         <!DOCTYPE html>
-
         <html>
-
-        <body
-            style="
-                margin:0;
-                padding:0;
-                background:#f5f7f5;
-                font-family:Arial,sans-serif;
-            "
-        >
-
-            <div
-                style="
-                    max-width:600px;
-                    margin:40px auto;
-                    background:white;
-                    padding:35px;
-                    border-radius:16px;
-                "
-            >
-
-                <h2
-                    style="
-                        color:#1B5E20;
-                        margin-bottom:20px;
-                    "
-                >
-                    Khata
-                </h2>
-
-
-                <h3>
-                    ${heading}
-                </h3>
-
-
-                <p>
-                    Hi ${name},
-                </p>
-
-
-                <p>
-                    ${description}
-                </p>
-
-
-                <div
-                    style="
-                        margin:30px 0;
-                        padding:20px;
-                        background:#f1f8f1;
-                        border-radius:12px;
-                        text-align:center;
-                    "
-                >
-
-                    <p
-                        style="
-                            margin:0 0 10px 0;
-                            color:#666;
-                        "
-                    >
-                        Your OTP
-                    </p>
-
-
-                    <strong
-                        style="
-                            font-size:32px;
-                            letter-spacing:8px;
-                            color:#2E7D32;
-                        "
-                    >
-                        ${otp}
-                    </strong>
-
+        <body style="margin:0;padding:0;background:#f5f7f5;font-family:Arial,sans-serif;">
+            <div style="max-width:600px;margin:40px auto;background:white;padding:35px;border-radius:16px;">
+                <h2 style="color:#1B5E20;margin-bottom:20px;">Khata</h2>
+                <h3>${heading}</h3>
+                <p>Hi ${name || "User"},</p>
+                <p>${description}</p>
+                <div style="margin:30px 0;padding:20px;background:#f1f8f1;border-radius:12px;text-align:center;">
+                    <p style="margin:0 0 10px 0;color:#666;">Your OTP</p>
+                    <strong style="font-size:32px;letter-spacing:8px;color:#2E7D32;">${otp}</strong>
                 </div>
-
-
-                <p>
-                    This OTP will expire in
-                    <strong>10 minutes</strong>.
-                </p>
-
-
-                <p
-                    style="
-                        color:#777;
-                        font-size:13px;
-                    "
-                >
-                    If you did not request this,
-                    you can safely ignore this email.
-                </p>
-
-
-                <hr
-                    style="
-                        border:none;
-                        border-top:1px solid #eee;
-                        margin:30px 0;
-                    "
-                />
-
-
-                <p
-                    style="
-                        color:#999;
-                        font-size:12px;
-                    "
-                >
-                    This is an automated email
-                    from Khata. Please do not reply.
-                </p>
-
+                <p>This OTP will expire in <strong>10 minutes</strong>.</p>
+                <p style="color:#777;font-size:13px;">If you did not request this, you can safely ignore this email.</p>
+                <hr style="border:none;border-top:1px solid #eee;margin:30px 0;" />
+                <p style="color:#999;font-size:12px;">This is an automated email from Khata. Please do not reply.</p>
             </div>
-
         </body>
-
         </html>
-        `,
+    `;
+
+    return { subject, html };
+};
+
+const fetchWithTimeout = async (url, options, timeoutMs = 12000) => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+        return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+        clearTimeout(timer);
+    }
+};
+
+export const sendOtpEmail = async ({ email, name, otp, purpose }) => {
+    const apiKey = process.env.BREVO_API_KEY?.trim();
+    const senderEmail = process.env.SMTP_SENDER?.trim();
+    const senderName = process.env.SENDER_NAME?.trim() || "Khata App";
+
+    if (!apiKey) {
+        throw new Error("BREVO_API_KEY is missing in environment variables.");
+    }
+    if (!senderEmail) {
+        throw new Error("SMTP_SENDER is missing in environment variables.");
+    }
+
+    const { subject, html } = buildOtpEmailContent({ name, otp, purpose });
+
+    const res = await fetchWithTimeout("https://api.brevo.com/v3/smtp/email", {
+        method: "POST",
+        headers: {
+            "accept": "application/json",
+            "api-key": apiKey,
+            "content-type": "application/json",
+        },
+        body: JSON.stringify({
+            sender: { name: senderName, email: senderEmail },
+            to: [{ email }],
+            subject,
+            htmlContent: html,
+        }),
     });
+
+    if (!res.ok) {
+        const rawText = await res.text();
+        let parsedMessage = rawText;
+        try {
+            const errJson = JSON.parse(rawText);
+            parsedMessage = errJson?.message || rawText;
+        } catch {
+            // keep rawText
+        }
+        throw new Error(`Brevo API error (${res.status}): ${parsedMessage}`);
+    }
+
+    return await res.json();
 };
