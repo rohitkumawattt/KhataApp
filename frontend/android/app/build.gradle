@@ -107,7 +107,7 @@ android {
     }
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            def name = "khata.apk"
+            def name = "Multispace.apk"
             outputFileName = name
         }
     }
