@@ -45,7 +45,7 @@ const EditProfile = ({ navigation }) => {
                     PermissionsAndroid.PERMISSIONS.CAMERA,
                     {
                         title: 'Camera Permission',
-                        message: 'KhataApp needs access to your camera to take a profile photo.',
+                        message: 'Khata needs access to your camera to take a profile photo.',
                         buttonNeutral: 'Ask Me Later',
                         buttonNegative: 'Cancel',
                         buttonPositive: 'Allow',

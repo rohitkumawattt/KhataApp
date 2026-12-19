@@ -214,7 +214,7 @@ const Register = ({ navigation }) => {
               Create Account
             </Text>
             <Text style={[styles.subtitle, { color: theme.textSecondary }]}>
-              Sign up to start managing your Khata
+              Sign up to start managing your Khata account
             </Text>
           </View>
 

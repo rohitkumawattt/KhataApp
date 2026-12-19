@@ -16,14 +16,16 @@ export const addTransaction = async (req, res) => {
             return res.status(404).json({ success: false, message: 'Person not found' });
         }
 
-        // Schema field 'transactionDate' ko mapped kar do
+        const parsedDate = date ? new Date(date) : new Date();
+        const validDate = !isNaN(parsedDate.getTime()) ? parsedDate : new Date();
+
         const transaction = await Transaction.create({
             userId: req.user._id,
             personId,
             type,
             amount: Number(amount),
             note,
-            transactionDate: date ? new Date(date) : new Date(), // 👈 Field name matched to schema
+            date: validDate,
         });
 
         const netBalance = await updatePersonBalance(personId);
@@ -153,7 +155,7 @@ export const updateTransaction = async (req, res) => {
 
         const normalizedType = type.toLowerCase(); // Ensure 'get' or 'give' lowercase
 
-        // Update fields matching Schema (handling both 'date' or 'transactionDate')
+        // Update fields matching Schema
         const updateData = {
             type: normalizedType,
             amount: Number(amount),
@@ -161,8 +163,10 @@ export const updateTransaction = async (req, res) => {
         };
 
         if (date) {
-            updateData.date = new Date(date); // Agar schema mein 'date' hai
-            updateData.transactionDate = new Date(date); // Agar schema mein 'transactionDate' hai
+            const parsedDate = new Date(date);
+            if (!isNaN(parsedDate.getTime())) {
+                updateData.date = parsedDate;
+            }
         }
 
         const transaction = await Transaction.findOneAndUpdate(

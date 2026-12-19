@@ -207,7 +207,7 @@ const Settings = ({ navigation }) => {
 
     return (
         <View style={styles.container}>
-            {/* Fixed Header */}
+            {/* Header */}
             <View style={styles.header}>
                 <TouchableOpacity
                     style={styles.backButton}
@@ -466,6 +466,42 @@ const Settings = ({ navigation }) => {
 
                         <View style={styles.divider} />
 
+                        {/* Privacy Policy */}
+                        <TouchableOpacity
+                            style={styles.settingItem}
+                            activeOpacity={0.7}
+                            onPress={() => navigation.navigate('LegalScreen', { type: 'privacy' })}
+                        >
+                            <View style={[styles.iconBox, { backgroundColor: '#DCFCE7' }]}>
+                                <Lock width={20} height={20} fill={theme.amountGet} />
+                            </View>
+                            <View style={styles.settingTextContainer}>
+                                <Text style={styles.settingTitle}>Privacy Policy</Text>
+                                <Text style={styles.settingSubtitle}>How we protect your data</Text>
+                            </View>
+                            <Right width={16} height={16} fill={theme.textMuted} />
+                        </TouchableOpacity>
+
+                        <View style={styles.divider} />
+
+                        {/* Terms & Conditions */}
+                        <TouchableOpacity
+                            style={styles.settingItem}
+                            activeOpacity={0.7}
+                            onPress={() => navigation.navigate('LegalScreen', { type: 'terms' })}
+                        >
+                            <View style={[styles.iconBox, { backgroundColor: '#FEF3C7' }]}>
+                                <Info width={20} height={20} fill="#D97706" />
+                            </View>
+                            <View style={styles.settingTextContainer}>
+                                <Text style={styles.settingTitle}>Terms & Conditions</Text>
+                                <Text style={styles.settingSubtitle}>Usage rules & app guidelines</Text>
+                            </View>
+                            <Right width={16} height={16} fill={theme.textMuted} />
+                        </TouchableOpacity>
+
+                        <View style={styles.divider} />
+
                         {/* About Us */}
                         <TouchableOpacity
                             style={styles.settingItem}
@@ -477,7 +513,7 @@ const Settings = ({ navigation }) => {
                             </View>
                             <View style={styles.settingTextContainer}>
                                 <Text style={styles.settingTitle}>About Khata</Text>
-                                <Text style={styles.settingSubtitle}>Version 2.0.0 • Terms & Privacy</Text>
+                                <Text style={styles.settingSubtitle}>Version 2.0.1 • Terms & Privacy</Text>
                             </View>
                             <Right width={16} height={16} fill={theme.textMuted} />
                         </TouchableOpacity>
@@ -485,8 +521,8 @@ const Settings = ({ navigation }) => {
                 </View>
                 {/* App Version Footer */}
                 <View style={styles.footerContainer}>
-                    <Text style={styles.footerBrand}>KhataApp</Text>
-                    <Text style={styles.footerVersion}>Version 2.0.0</Text>
+                    <Text style={styles.footerBrand}>Khata</Text>
+                    <Text style={styles.footerVersion}>Version 2.0.1</Text>
                     {/* <Text style={styles.footerCopyright}>100% Safe & Secure Cloud Ledger</Text> */}
                 </View>
             </ScrollView>
@@ -932,10 +968,10 @@ const Settings = ({ navigation }) => {
 
                                 <View style={styles.aboutCard}>
                                     <Text style={styles.aboutText}>
-                                        KhataApp replaces your traditional Udhar Bahi Khata with a modern digital ledger book. Manage credit, customer accounts
+                                        Khata replaces your traditional Udhar Bahi Khata with a modern digital ledger book. Manage credit, customer accounts
                                     </Text>
                                     {/* <Text style={styles.aboutText}>
-                                        KhataApp replaces your traditional Udhar Bahi Khata with a modern digital ledger book. Manage credit, customer accounts, and automated payment reminders securely in the cloud.
+                                        Khata replaces your traditional Udhar Bahi Khata with a modern digital ledger book. Manage credit, customer accounts, and automated payment reminders securely in the cloud.
                                     </Text> */}
                                     <View style={styles.aboutMetaRow}>
                                         <Text style={styles.aboutMetaLabel}>Version:</Text>

@@ -22,6 +22,34 @@ import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { Back, Phone, PlusBtn, Trash, Update, User } from '../assets/index.js';
 
+/**
+ * Strip country codes (+91 / 0091 / 91 / leading 0) and non-digit characters,
+ * returning at most 10 digits while preserving manual 10-digit cap on typing.
+ */
+const sanitizePhoneNumber = (text, previousPhone = '') => {
+    if (!text) return '';
+    const compact = String(text).replace(/[^\d+]/g, '');
+    const digitsOnly = compact.replace(/\D/g, '');
+
+    // Keep existing 10 digits when user types an extra digit onto a full number
+    if (previousPhone.length === 10 && digitsOnly.length > 10 && digitsOnly.startsWith(previousPhone)) {
+        return previousPhone;
+    }
+
+    let normalized = digitsOnly;
+    if (compact.startsWith('+91')) {
+        normalized = compact.slice(3).replace(/\D/g, '');
+    } else if (digitsOnly.length >= 12 && digitsOnly.startsWith('0091')) {
+        normalized = digitsOnly.slice(4);
+    } else if (digitsOnly.length >= 12 && digitsOnly.startsWith('91')) {
+        normalized = digitsOnly.slice(2);
+    } else if (digitsOnly.length === 11 && digitsOnly.startsWith('0')) {
+        normalized = digitsOnly.slice(1);
+    }
+
+    return normalized.slice(0, 10);
+};
+
 const AddPerson = ({ navigation, route }) => {
     const insets = useSafeAreaInsets();
     const { theme } = useTheme();
@@ -34,8 +62,7 @@ const AddPerson = ({ navigation, route }) => {
     // Helper: Extract initial phone digits
     const getInitialPhone = () => {
         if (!person?.phone && !person?.number) return '';
-        const num = person.phone || person.number;
-        return num.replace(/^\+91\s?/, '').replace(/\D/g, '');
+        return sanitizePhoneNumber(person.phone || person.number);
     };
 
     // Helper: Initial Image URI
@@ -65,7 +92,7 @@ const AddPerson = ({ navigation, route }) => {
                     PermissionsAndroid.PERMISSIONS.CAMERA,
                     {
                         title: 'Camera Permission',
-                        message: 'KhataApp needs access to your camera to take a photo.',
+                        message: 'Khata needs access to your camera to take a photo.',
                         buttonNeutral: 'Ask Me Later',
                         buttonNegative: 'Cancel',
                         buttonPositive: 'Allow',
@@ -319,12 +346,11 @@ const AddPerson = ({ navigation, route }) => {
                                 placeholderTextColor={theme.textMuted}
                                 value={phone}
                                 onChangeText={(text) => {
-                                    const cleaned = text.replace(/\D/g, '').slice(0, 10);
+                                    const cleaned = sanitizePhoneNumber(text, phone);
                                     setPhone(cleaned);
                                     if (errors.phone) setErrors((prev) => ({ ...prev, phone: null }));
                                 }}
                                 keyboardType="number-pad"
-                                maxLength={10}
                                 editable={!loading}
                             />
                             {phone.length > 0 && !loading && (

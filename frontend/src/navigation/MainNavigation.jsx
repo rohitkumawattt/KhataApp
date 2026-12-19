@@ -14,6 +14,7 @@ import SettledEntries from '../screens/SettledEntries';
 import AddPassword from "../screens/AddPassword"
 import PasswordScreen from "../screens/PasswordScreen"
 import PasswordLockScreen from "../screens/PasswordLockScreen"
+import LegalScreen from "../screens/LegalScreen"
 
 const Stack = createNativeStackNavigator();
 
@@ -37,6 +38,7 @@ const MainNavigation = () => {
       <Stack.Screen name='AddPassword' component={AddPassword} />
       <Stack.Screen name='PasswordScreen' component={PasswordScreen} />
       <Stack.Screen name='PasswordLock' component={PasswordLockScreen} />
+      <Stack.Screen name="LegalScreen" component={LegalScreen} />
     </Stack.Navigator>
   );
 };
