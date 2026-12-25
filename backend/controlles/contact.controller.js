@@ -1,32 +1,102 @@
 import Contact from "../models/contact.model.js";
 import User from "../models/user.model.js";
+import { sendContactNotificationEmail } from "../utils/sendMail.js";
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-// create send msg controller
+// create send msg controller (supports both public visitors and authenticated users)
 export const sendMessage = async (req, res) => {
     try {
-        const { name, message, subject } = req.body;
-        if (!name || !message || !subject) {
-            return res.status(400).json({ success: false, error: "All fields are required" });
-        }
-        const findUser = await User.findById(req.userId);
+        const rawName = req.body?.name;
+        const rawEmail = req.body?.email;
+        const rawSubject = req.body?.subject;
+        const rawMessage = req.body?.message;
 
-        if (!findUser) {
-            return res.status(404).json({ success: false, error: "User not found" });
+        const name = typeof rawName === "string" ? rawName.trim() : "";
+        const subject = typeof rawSubject === "string" ? rawSubject.trim() : "";
+        const message = typeof rawMessage === "string" ? rawMessage.trim() : "";
+
+        let resolvedEmail = typeof rawEmail === "string" ? rawEmail.trim().toLowerCase() : "";
+        let userId = null;
+
+        if (req.user) {
+            userId = req.user._id;
+            if (!resolvedEmail) {
+                resolvedEmail = req.user.email;
+            }
+        } else if (req.userId) {
+            const findUser = await User.findById(req.userId);
+            if (findUser) {
+                userId = findUser._id;
+                if (!resolvedEmail) {
+                    resolvedEmail = findUser.email;
+                }
+            }
         }
+
+        if (!name || !resolvedEmail || !subject || !message) {
+            return res.status(400).json({
+                success: false,
+                message: "Name, email, subject, and message are required.",
+                error: "Name, email, subject, and message are required.",
+            });
+        }
+
+        if (!EMAIL_REGEX.test(resolvedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide a valid email address.",
+                error: "Please provide a valid email address.",
+            });
+        }
+
+        if (name.length > 100 || subject.length > 150 || message.length > 2000) {
+            return res.status(400).json({
+                success: false,
+                message: "Input exceeds maximum allowed length.",
+                error: "Input exceeds maximum allowed length.",
+            });
+        }
+
+        if (message.length < 10) {
+            return res.status(400).json({
+                success: false,
+                message: "Message must be at least 10 characters long.",
+                error: "Message must be at least 10 characters long.",
+            });
+        }
+
         const contact = await Contact.create({
-            userId: req.userId,
+            userId,
             name,
-            email: findUser.email,
+            email: resolvedEmail,
+            subject,
             message,
-            subject
-        })
-        return res.status(201).json({ success: true, message: "Message sent successfully", contact });
+        });
+
+        // Forward message to support inbox without blocking DB response if email provider is unconfigured
+        const mailResult = await sendContactNotificationEmail({
+            name,
+            email: resolvedEmail,
+            subject,
+            message,
+        });
+
+        return res.status(201).json({
+            success: true,
+            message: "Message sent successfully! We will get back to you soon.",
+            emailForwarded: mailResult.sent,
+            contact,
+        });
     } catch (error) {
-        // console.log("error from send message controller " + error.message);
-        return res.status(500).json({ success: false, error: "Internal Server Error" });
+        console.error("Send Contact Message Error:", error.message);
+        return res.status(500).json({
+            success: false,
+            message: "Internal Server Error",
+            error: "Internal Server Error",
+        });
     }
-}
+};
 
 // get all contacts controller
 export const getAllContacts = async (req, res) => {

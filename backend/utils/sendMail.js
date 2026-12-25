@@ -92,3 +92,72 @@ export const sendOtpEmail = async ({ email, name, otp, purpose }) => {
 
     return await res.json();
 };
+
+const escapeHtml = (value = "") =>
+    String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+
+/**
+ * Forward public/app contact form submissions to the support inbox via Brevo.
+ * Returns { sent: boolean, reason?: string } without throwing so DB persistence succeeds.
+ */
+export const sendContactNotificationEmail = async ({ name, email, subject, message }) => {
+    const apiKey = process.env.BREVO_API_KEY?.trim();
+    const senderEmail = process.env.SMTP_SENDER?.trim();
+    const senderName = process.env.SENDER_NAME?.trim() || "Khata App";
+    const supportEmail = process.env.SUPPORT_EMAIL?.trim() || "rohitmaroth3@gmail.com";
+
+    if (!apiKey || !senderEmail) {
+        return { sent: false, reason: "Email provider env vars not configured" };
+    }
+
+    const safeName = escapeHtml(name);
+    const safeEmail = escapeHtml(email);
+    const safeSubject = escapeHtml(subject);
+    const safeMessage = escapeHtml(message).replace(/\n/g, "<br />");
+
+    const htmlContent = `
+        <!DOCTYPE html>
+        <html>
+        <body style="margin:0;padding:0;background:#f8fafc;font-family:Arial,sans-serif;">
+            <div style="max-width:600px;margin:32px auto;background:#ffffff;padding:28px;border-radius:12px;border:1px solid #e2e8f0;">
+                <h2 style="color:#0EA5E9;margin:0 0 16px 0;">New Khata Support Message</h2>
+                <p style="margin:6px 0;color:#0f172a;"><strong>From:</strong> ${safeName} (${safeEmail})</p>
+                <p style="margin:6px 0 16px 0;color:#0f172a;"><strong>Subject:</strong> ${safeSubject}</p>
+                <div style="padding:16px;background:#f1f5f9;border-radius:8px;color:#334155;line-height:1.6;">
+                    ${safeMessage}
+                </div>
+            </div>
+        </body>
+        </html>
+    `;
+
+    try {
+        const res = await fetchWithTimeout("https://api.brevo.com/v3/smtp/email", {
+            method: "POST",
+            headers: {
+                accept: "application/json",
+                "api-key": apiKey,
+                "content-type": "application/json",
+            },
+            body: JSON.stringify({
+                sender: { name: senderName, email: senderEmail },
+                to: [{ email: supportEmail }],
+                replyTo: { email, name },
+                subject: `[Khata Contact] ${subject}`,
+                htmlContent,
+            }),
+        });
+
+        if (!res.ok) {
+            return { sent: false, reason: `Brevo API error (${res.status})` };
+        }
+        return { sent: true };
+    } catch (err) {
+        return { sent: false, reason: err.message };
+    }
+};

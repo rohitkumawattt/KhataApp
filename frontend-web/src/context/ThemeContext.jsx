@@ -5,12 +5,12 @@ const ThemeContext = createContext();
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
-    // Default to light theme as requested
+    // Default to dark theme matching the Khata app
     const savedTheme = localStorage.getItem('khata_theme');
     if (savedTheme === 'light' || savedTheme === 'dark') {
       return savedTheme;
     }
-    return 'light';
+    return 'dark';
   });
 
   useEffect(() => {

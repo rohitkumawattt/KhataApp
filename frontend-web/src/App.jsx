@@ -1,26 +1,21 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'react-hot-toast';
 
 // Context Providers
 import { ThemeProvider, useTheme } from './context/ThemeContext';
-import { AuthProvider } from './context/AuthContext';
-import { DataProvider } from './context/DataContext';
 
 // Components & Shell
-import { AppLayout } from './components/AppLayout';
-import { ProtectedRoute } from './components/ProtectedRoute';
 import { LoadingFallback } from './components/LoadingFallback';
 import Colors from './constants/colors';
+import { ScrollToTop } from './components/ScrollToTop';
 
-// Lazy Loaded Pages
-const AuthPage = lazy(() => import('./pages/AuthPage'));
-const Dashboard = lazy(() => import('./pages/Dashboard'));
-const PersonsList = lazy(() => import('./pages/PersonsList'));
-const PersonDetails = lazy(() => import('./pages/PersonDetails'));
-const Transactions = lazy(() => import('./pages/Transactions'));
-const SettledTransactions = lazy(() => import('./pages/SettledTransactions'));
-const Settings = lazy(() => import('./pages/Settings'));
+// Lazy Loaded Public Pages
+const LandingPage = lazy(() => import('./pages/LandingPage'));
+const AboutPage = lazy(() => import('./pages/AboutPage'));
+const ContactPage = lazy(() => import('./pages/ContactPage'));
+const LegalPage = lazy(() => import('./pages/LegalPage'));
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 
 // Themed Toaster Component matching Colors constants
 const ThemedToaster = () => {
@@ -36,7 +31,7 @@ const ThemedToaster = () => {
           background: themeColors.surface,
           color: themeColors.textPrimary,
           border: `1px solid ${themeColors.border}`,
-          borderRadius: '0.75rem',
+          borderRadius: '8px',
           padding: '0.75rem 1rem',
           boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05)',
           maxWidth: '400px',
@@ -63,39 +58,23 @@ const ThemedToaster = () => {
 export function App() {
   return (
     <ThemeProvider>
-      <AuthProvider>
-        <DataProvider>
-          <ThemedToaster />
-          <Router>
-            <Suspense fallback={<LoadingFallback />}>
-              <Routes>
-                {/* Default redirect to Login (no landing page) */}
-                <Route path="/" element={<Navigate to="/login" replace />} />
-                <Route path="/login" element={<AuthPage initialMode="login" />} />
-                <Route path="/register" element={<AuthPage initialMode="register" />} />
-                <Route path="/forgot-password" element={<Navigate to="/login" replace />} />
+      <ThemedToaster />
+      <Router>
+        <Suspense fallback={<LoadingFallback />}>
+          <ScrollToTop />
+          <Routes>
+            {/* Public Website Routes */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/about" element={<AboutPage />} />
+            <Route path="/contact" element={<ContactPage />} />
+            <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
+            <Route path="/terms" element={<LegalPage type="terms" />} />
 
-                {/* Protected Authenticated Routes */}
-                <Route element={<ProtectedRoute />}>
-                  <Route path="/app" element={<AppLayout />}>
-                    <Route index element={<Navigate to="/app/dashboard" replace />} />
-                    <Route path="dashboard" element={<Dashboard />} />
-                    <Route path="persons" element={<PersonsList />} />
-                    <Route path="persons/:personId" element={<PersonDetails />} />
-                    <Route path="entries" element={<Transactions />} />
-                    <Route path="settled-entries" element={<SettledTransactions />} />
-                    <Route path="settled" element={<Navigate to="/app/settled-transactions" replace />} />
-                    <Route path="settings" element={<Settings />} />
-                  </Route>
-                </Route>
-
-                {/* Fallback */}
-                <Route path="*" element={<Navigate to="/login" replace />} />
-              </Routes>
-            </Suspense>
-          </Router>
-        </DataProvider>
-      </AuthProvider>
+            {/* Fallback */}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </Router>
     </ThemeProvider>
   );
 }

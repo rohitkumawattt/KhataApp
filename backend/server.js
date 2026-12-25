@@ -12,45 +12,28 @@ import passwordRouter from "./routes/password.route.js";
 import { generalRateLimiter } from "./middleware/rateLimiter.middleware.js";
 
 const app = express();
-app.set('trust proxy', 1);
-const configuredOrigins = (process.env.ALLOWED_ORIGINS || process.env.FRONTEND_URL || "")
-    .split(",")
-    .map((o) => o.trim())
-    .filter(Boolean);
+app.set("trust proxy", 1);
 
-const defaultOrigins = [
+const allowedOrigins = [
     "http://localhost:5173",
-    "http://localhost:5174",
     "http://localhost:3000",
-    "http://localhost:5000",
+    ...(process.env.FRONTEND_URL
+        ? process.env.FRONTEND_URL.split(",").map((url) => url.trim())
+        : []),
 ];
 
-const allowedOrigins = [...new Set([...defaultOrigins, ...configuredOrigins])];
-
-app.use(cors({
-    origin: function (origin, callback) {
-        // Mobile apps (React Native/APK), Postman, and server-to-server have no origin -> Allow
-        if (!origin) return callback(null, true);
-
-        // Local development: allow localhost and private LAN IPs dynamically (no hardcoded confidential IPs)
-        const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin);
-        const isPrivateIP = /^https?:\/\/(10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$/.test(origin);
-
-        if (isLocalhost || isPrivateIP || allowedOrigins.includes(origin)) {
-            return callback(null, origin);
-        }
-
-        // Production fallback: allow if no strict frontend origin enforced
-        if (!process.env.FRONTEND_URL && !process.env.ALLOWED_ORIGINS) {
-            return callback(null, origin);
-        }
-
-        return callback(null, false);
-    },
-    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization", "x-client-platform", "X-Requested-With", "Accept"],
-    credentials: true
-}));
+app.use(
+    cors({
+        origin: (origin, callback) => {
+            // Mobile App (APK), Postman ya allowed website ko allow karo
+            if (!origin || allowedOrigins.includes(origin)) {
+                return callback(null, true);
+            }
+            return callback(null, false);
+        },
+        credentials: true,
+    })
+);
 
 app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true, limit: "10mb" }));

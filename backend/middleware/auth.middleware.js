@@ -34,4 +34,28 @@ const protect = async (req, res, next) => {
     }
 };
 
+export const optionalProtect = async (req, res, next) => {
+    try {
+        let accessToken = req.cookies?.accessToken;
+
+        if (!accessToken && req.headers.authorization && req.headers.authorization.startsWith("Bearer ")) {
+            accessToken = req.headers.authorization.split(" ")[1];
+        }
+
+        if (!accessToken) {
+            return next();
+        }
+
+        const decoded = jwt.verify(accessToken, process.env.JWT_ACCESS_SECRET);
+        const user = await User.findById(decoded.userId).select("-password -refreshToken");
+        if (user) {
+            req.user = user;
+            req.userId = user._id;
+        }
+    } catch {
+        // Ignore invalid/expired token on public routes and treat as guest
+    }
+    return next();
+};
+
 export default protect;
