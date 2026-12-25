@@ -108,7 +108,7 @@ export const ContactPage = () => {
         { timeout: 25000 }
       );
 
-      console.log("Contact form success", res.data)
+      // console.log("Contact form success", res.data)
 
       if (!res.data?.success) {
         throw new Error(res.data?.message || res.data?.error);
@@ -130,7 +130,7 @@ export const ContactPage = () => {
         err.response?.data?.message ||
         err.response?.data?.error ||
         err.message;
-      console.log("Contact form error", err)
+      // console.log("Contact form error", err)
 
       setSubmitError(errorMsg);
       toast.error(errorMsg);
