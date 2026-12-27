@@ -80,7 +80,16 @@ export const LandingNavbar = () => {
           className="flex items-center gap-3 shrink-0 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0EA5E9]"
           aria-label="Khata Home"
         >
-          <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg" />
+          <img
+            src="/logo.png"
+            alt="Khata logo"
+            width={32}
+            height={32}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            className="w-8 h-8 rounded-lg object-cover"
+          />
           <span className="font-bold text-xl tracking-tight text-[#0F172A] dark:text-[#F8FAFC]">
             Khata
           </span>

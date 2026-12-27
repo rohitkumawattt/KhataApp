@@ -1,0 +1,14 @@
+# Khata
+
+> Khata is a free Android ledger and AES-256 encrypted password vault app built by Rohit Kumawat. It helps people track personal lending and borrowing contact-wise with instant net balances and secure sensitive logins behind biometric/PIN lock.
+
+## Key Pages
+- [Home](https://YOUR-SITE.vercel.app/): App overview, features, benefits, and FAQ.
+- [About](https://YOUR-SITE.vercel.app/about): Why Khata exists and creator details.
+- [Contact](https://YOUR-SITE.vercel.app/contact): Support form and bug reporting.
+
+## Core Features
+- Contact-wise lending and borrowing ledger with automatic net balances
+- Clean separation of active and settled entries
+- Built-in AES-256 encrypted Password Vault protected by device biometrics or PIN
+- Android-only app distributed via GitHub Releases APK
