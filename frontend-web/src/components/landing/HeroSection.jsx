@@ -55,8 +55,7 @@ export const HeroSection = () => {
         </h1>
 
         <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg dark:text-slate-300">
-          Record the money you give and receive, person by person, with dated notes.
-          Your khata is available on your Android phone for <span className='text-(--brand-primary) font-bold'>free</span>.
+          Track personal lending and borrowing by person and keep sensitive logins safe inside a built-in AES-256 Password Vault on Android for <span className='text-(--brand-primary) font-bold'>free</span>.
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
