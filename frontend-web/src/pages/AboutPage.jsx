@@ -1,7 +1,6 @@
 import { Link } from 'react-router-dom';
 import { ArrowRight, Smartphone, ShieldCheck, Mail } from 'lucide-react';
 import { PublicLayout } from '../components/landing/PublicLayout';
-import { APP_INFO } from '../data/siteData';
 
 // const STACK = ['React Native', 'Node.js', 'Express', 'MongoDB', 'AES-256'];
 

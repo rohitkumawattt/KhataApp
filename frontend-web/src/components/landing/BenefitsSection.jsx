@@ -23,6 +23,8 @@ const STEPS = [
   },
 ];
 
+const APK_URI = import.meta.env.VITE_APK_URI;
+
 export const BenefitsSection = () => {
   return (
     <section
@@ -119,13 +121,13 @@ export const BenefitsSection = () => {
 
               {/* Action Button */}
               <div className="pt-2 border-t border-divider">
-                <Link
-                  to="/download"
+                <a
+                  href={APK_URI}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand-primary hover:bg-brand-hover text-white dark:text-slate-950 text-sm font-semibold py-3 transition-all hover:-translate-y-0.5 shadow-md shadow-sky-500/20"
                 >
                   <Download className="w-4 h-4" />
                   Download Android APK
-                </Link>
+                </a>
               </div>
             </div>
           </div>

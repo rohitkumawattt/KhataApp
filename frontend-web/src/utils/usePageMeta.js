@@ -1,15 +1,12 @@
 import { useEffect } from 'react';
 
-const DEFAULT_TITLE = 'Khata — Personal Money & Ledger App';
+const DEFAULT_TITLE = 'Khata';
 const DEFAULT_DESCRIPTION =
-  'Track money you give and receive, manage person accounts, and sync records across Web and Android.';
+  'Know who owes you, and whom you owe — plus keep your passwords locked.';
 
-/**
- * Sets document title, meta description, and Open Graph tags per page.
- */
 export function usePageMeta({ title, description }) {
   useEffect(() => {
-    const pageTitle = title ? `${title} | Khata` : DEFAULT_TITLE;
+    const pageTitle = title ? `${title}` : DEFAULT_TITLE;
     const pageDescription = description || DEFAULT_DESCRIPTION;
 
     document.title = pageTitle;

@@ -8,15 +8,13 @@ import { FaqSection } from '../components/landing/FaqSection';
 export const LandingPage = () => {
   return (
     <PublicLayout
-      title="Personal Money & Ledger App"
-      description="Track money you give and receive, manage person accounts, and sync records across Web and Android."
+      title="Khata - Personal Money Ledger & Password vault App"
+      description="Know who owes you, and whom you owe — plus keep your passwords locked."
     >
       <HeroSection />
       <ProblemSection />
       <FeaturesSection />
       <BenefitsSection />
-      {/* <TestimonialsSection /> */}
-      {/* <PricingSection /> */}
       <FaqSection />
     </PublicLayout>
   );

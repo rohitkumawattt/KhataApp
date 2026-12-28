@@ -33,8 +33,8 @@ const LedgerVisual = () => (
         </div>
         <span
           className={`text-sm font-bold tabular-nums ${p.type === 'get'
-              ? 'text-[#059669] dark:text-[#34D399]'
-              : 'text-[#E11D48] dark:text-[#FB7185]'
+            ? 'text-[#059669] dark:text-[#34D399]'
+            : 'text-[#E11D48] dark:text-[#FB7185]'
             }`}
         >
           {p.amount}

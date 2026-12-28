@@ -1,97 +1,9 @@
 export const APP_INFO = {
-  name: 'Khata',
-  tagline: 'Personal Money & Ledger App',
+  name: 'Khata', tagline: 'Personal Money Ledger & Password Vault App',
   supportEmail: 'rohitmaroth3@gmail.com',
   githubUrl: 'https://github.com/rohitkumawattt/KhataApp',
   copyright: '© 2026 Khata. All rights reserved.',
 };
-
-export const LATEST_RELEASE = {
-  version: '2.0.0',
-  tag: 'v2.0.0',
-  releaseDate: 'December 2026',
-  minAndroid: 'Android 7.0+',
-  apkSize: (import.meta.env.VITE_APK_SIZE || '').trim(),
-  apkUrl: (import.meta.env.VITE_APK_URL || '').trim(),
-  whatsNew: [
-    'Custom entry dates now save accurately instead of defaulting to today.',
-    'Pasting +91 phone numbers strips the country code automatically before the 10-digit limit.',
-    'Unified Khata branding across welcome, auth, settings, and lock prompts.',
-    'Added Privacy Policy and Terms & Conditions screens in Settings.',
-    'Includes AES-256 encrypted Password Vault protected by device screen lock on Android.',
-  ],
-};
-
-export const PREVIOUS_RELEASES = [
-  {
-    version: '1.2.0',
-    releaseDate: 'November 2026',
-    apkUrl: '',
-    highlights: [
-      'Added AES-256 Password Vault with device lock verification.',
-      'Improved email OTP verification and password reset flow.',
-    ],
-  },
-  {
-    version: '1.0.0',
-    releaseDate: 'October 2026',
-    apkUrl: '',
-    highlights: [
-      'Initial Android release with person accounts and credit/debit ledger.',
-      'Settled entries archive and cloud sync across devices.',
-    ],
-  },
-];
-
-export const LANDING_PROBLEMS = [
-  {
-    title: 'Forgetting informal loans',
-    description:
-      'Small amounts lent to friends, roommates, or customers slip out of memory when they are not written down immediately.',
-  },
-  {
-    title: 'Manual total calculations',
-    description:
-      'Paper notebooks force you to re-add old pages every time someone pays part of their balance.',
-  },
-  {
-    title: 'Missing dates and context',
-    description:
-      'Scattered chat messages make it hard to check the exact date or reason behind an entry weeks later.',
-  },
-  {
-    title: 'Unsecured password notes',
-    description:
-      'Saving personal logins in plain notes apps or paper slips leaves sensitive credentials exposed.',
-  },
-];
-
-export const LANDING_FEATURES = [
-  {
-    id: 'khata-ledger',
-    title: 'Contact-wise ledger',
-    description:
-      'Keep a separate balance for every person you transact with. See at a glance who owes you and whom you need to pay.',
-  },
-  {
-    id: 'cloud-sync',
-    title: 'Web and Android sync',
-    description:
-      'Add an entry from your phone or check balances from a computer. Your contacts and entries stay synced through one account.',
-  },
-  {
-    id: 'password-vault',
-    title: 'Encrypted password vault (Android)',
-    description:
-      'Save personal logins inside the Android app, encrypted with AES-256 before storage so sensitive details stay off plain notes.',
-  },
-  {
-    id: 'biometric-security',
-    title: 'OTP verification & device lock',
-    description:
-      'Accounts are verified via 4-digit email OTP, and the Android vault uses your phone’s native fingerprint, face, or PIN lock.',
-  },
-];
 
 export const LANDING_BENEFITS = [
   {
@@ -116,68 +28,16 @@ export const LANDING_BENEFITS = [
   },
 ];
 
-export const LANDING_EXPECTATIONS = [
-  {
-    audience: 'Friends & Roommates',
-    summary: 'Split rent, groceries, and trip expenses without awkward guesswork.',
-    detail: 'Log every shared payment with a short note and check the net balance in seconds.',
-  },
-  {
-    audience: 'Local Shopkeepers',
-    summary: 'Replace paper udhar registers with searchable customer accounts.',
-    detail: 'Filter by You Will Get, You Will Give, or Settled, and call contacts directly from Android.',
-  },
-  {
-    audience: 'Freelancers & Personal Use',
-    summary: 'Track client advances, small payables, and private logins together.',
-    detail: 'Review monthly cashflow charts on the web and protect sensitive passwords in the Android vault.',
-  },
-];
-
-export const LANDING_OFFER = {
-  planName: 'Personal Ledger & Vault',
-  price: '₹0',
-  priceLabel: 'Free across Web & Android',
-  included: [
-    'Unlimited person accounts and ledger entries',
-    'Web dashboard with cashflow charts and CSV-free quick search',
-    'Android app with one-tap contact calling and settled archive',
-    'AES-256 encrypted Password Vault protected by device lock (Android)',
-    '4-digit email OTP verification and password reset',
-  ],
-};
-
-export const HOW_IT_WORKS_STEPS = [
-  {
-    step: '1',
-    title: 'Create your account',
-    description:
-      'Register on the web or Android app with your email and verify your 4-digit OTP.',
-  },
-  {
-    step: '2',
-    title: 'Add a person',
-    description:
-      'Save a contact with their name and optional phone number or address note.',
-  },
-  {
-    step: '3',
-    title: 'Record and settle entries',
-    description:
-      'Log money given or received with a date and note, then mark entries settled once paid.',
-  },
-];
-
 export const LANDING_FAQS = [
   {
     question: 'Is Khata free to use?',
     answer:
-      'Yes. You can create an account, add contacts and entries on the web and Android app, and use the Android password vault at no cost.',
+      'Yes, Khata is currently completely free to use—including registration, saving records, adding entries, and storing passwords in the AES-256 Vault. A Pro version with extra features will be launching soon.',
   },
   {
-    question: 'Can I manage my Khata from both my phone and browser?',
+    question: 'Will my data be safe if I change or lose my phone?',
     answer:
-      'Yes. Log in with the same email and password on the website or the Android app to view and update the same person accounts and transactions.',
+      'Yes. Your ledger entries and encrypted password vault are securely synced to your account. Just log in with your email and password on your new Android device to get everything back.',
   },
   {
     question: 'How are passwords and biometric lock handled?',
@@ -187,12 +47,12 @@ export const LANDING_FAQS = [
   {
     question: 'How do Android updates work?',
     answer:
-      'New APK builds are listed on the Download page with their version number and changelog so you can install updates when available.',
+      'New APK builds are listed on the Download page with their version number and changelog so you can install updates when available. And also inform you on app.',
   },
   {
     question: 'Can I delete my records or account?',
     answer:
-      'You can delete individual entries, contacts, or saved passwords inside the app anytime. For full account deletion, write to rohitmaroth3@gmail.com.',
+      "You can delete individual entries, contacts, or saved passwords inside the app anytime but you can't delete settled account. For full account deletion, write to rohitmaroth3@gmail.com.",
   },
 ];
 
